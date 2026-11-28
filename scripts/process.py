@@ -2,22 +2,26 @@ import csv
 import urllib.request
 
 # New OECD SDMX 2.1 API (stats.oecd.org was retired; data now lives in sdmx.oecd.org)
-# Pharmaceutical spending = System of Health Accounts, function HC5, all financing, all providers.
+# Pharmaceutical spending = System of Health Accounts, function HC51 (pharmaceuticals and other
+# medical non-durable goods), all financing, all providers. HC51 matches the retired PHARMAEXP
+# indicator; HC5 would add therapeutic appliances (HC52).
 # Each measure needs a separate request because PRICE_BASE differs.
-_BASE = "https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_SHA@DF_SHA,1.0"
+_BASE = "https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_SHA@DF_SHA,1.1"
 _PARAMS = "?dimensionAtObservation=AllDimensions&format=csvfile"
 
 SOURCES = {
-    "PC_HEALTHXP": f"{_BASE}/.A.EXP_HEALTH.PT_EXP_HLTH._T._Z.HC5._T._T._Z._Z._Z{_PARAMS}",
-    "PC_GDP":      f"{_BASE}/.A.EXP_HEALTH.PT_B1GQ._T._Z.HC5._T._T._Z._Z._Z{_PARAMS}",
-    "USD_CAP":     f"{_BASE}/.A.EXP_HEALTH.USD_PPP_PS._T._Z.HC5._T._T._Z._Z.V{_PARAMS}",
+    "PC_HEALTHXP": f"{_BASE}/.A.EXP_HEALTH.PT_EXP_HLTH._T._Z.HC51._T._T._Z._Z._Z{_PARAMS}",
+    "PC_GDP":      f"{_BASE}/.A.EXP_HEALTH.PT_B1GQ._T._Z.HC51._T._T._Z._Z._Z{_PARAMS}",
+    "USD_CAP":     f"{_BASE}/.A.EXP_HEALTH.USD_PPP_PS._T._Z.HC51._T._T._Z._Z.V{_PARAMS}",
 }
+
+UA = "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)"
 
 POPULATION_FILE = "archive/population.csv"
 
 
 def _fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req) as resp:
         return resp.read().decode("utf-8")
 
@@ -25,12 +29,9 @@ def _fetch(url):
 def fetch_measure(url):
     """Return {(country, year): float} from an OECD SDMX CSV response."""
     result = {}
-    reader = csv.reader(_fetch(url).splitlines())
-    next(reader)  # skip header
-    for row in reader:
-        value = row[14]  # OBS_VALUE column
-        if value:
-            result[(row[1], row[13])] = float(value)  # (REF_AREA, TIME_PERIOD)
+    for row in csv.DictReader(_fetch(url).splitlines()):
+        if row["OBS_VALUE"]:
+            result[(row["REF_AREA"], row["TIME_PERIOD"])] = float(row["OBS_VALUE"])
     return result
 
 
