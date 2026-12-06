@@ -37,6 +37,8 @@ jobs:
           git config --global user.email "actions@users.noreply.github.com"
           git config --global user.name "Automated commit"
 
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+
       - name: Commit and push changes
         run: |
           git add data archive/
