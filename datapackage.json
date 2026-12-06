@@ -1,4 +1,5 @@
 {
+  "upkeep": {"mode": "living", "refresh": "annual", "workflow": ".github/workflows/actions.yml"},
   "title": "Pharmaceutical Drug Spending by countries",
   "name": "pharmaceutical-drug-spending",
   "description": "Pharmaceutical drug spending by country from 1970 to 2025, with indicators covering share of total health spending, share of GDP, spending in USD per capita (using economy-wide PPPs), and total spending in millions of USD. Data sourced from the OECD System of Health Accounts (SHA) and supplemented with UN population figures.",
